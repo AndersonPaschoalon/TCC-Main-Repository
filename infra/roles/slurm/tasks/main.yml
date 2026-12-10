@@ -1,0 +1,33 @@
+---
+- name: garante /etc/slurm existe
+  ansible.builtin.file:
+    path: /etc/slurm
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: renderiza slurm.conf (idêntico em todos os nós)
+  ansible.builtin.template:
+    src: slurm.conf.j2
+    dest: /etc/slurm/slurm.conf
+    owner: slurm
+    group: slurm
+    mode: "0644"
+  notify:
+    - reinicia slurmctld
+    - reinicia slurmd
+
+- name: garante slurmctld ativo e habilitado (controller)
+  ansible.builtin.systemd:
+    name: slurmctld
+    state: started
+    enabled: true
+  when: "'controller' in group_names"
+
+- name: garante slurmd ativo e habilitado (compute)
+  ansible.builtin.systemd:
+    name: slurmd
+    state: started
+    enabled: true
+  when: "'compute' in group_names"

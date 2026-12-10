@@ -1,0 +1,28 @@
+---
+# Operacionaliza os critérios de aceite 2/3 (seção 8 da spec) e a
+# submissão do job trivial do Incremento 1.
+- name: verify
+  hosts: controller
+  become: true
+  tasks:
+    - name: sinfo -N -l
+      ansible.builtin.command: sinfo -N -l
+      register: sinfo_out
+      changed_when: false
+
+    - name: confirma que o nó de compute aparece IDLE
+      ansible.builtin.assert:
+        that:
+          - "'idle' in sinfo_out.stdout.lower()"
+        fail_msg: "sinfo não reportou nenhum nó IDLE: {{ sinfo_out.stdout }}"
+
+    - name: submete job trivial (srun hostname)
+      ansible.builtin.command: srun --time=00:01:00 hostname
+      register: srun_out
+      changed_when: false
+
+    - name: confirma que o job rodou
+      ansible.builtin.assert:
+        that:
+          - srun_out.rc == 0
+        fail_msg: "srun hostname falhou: {{ srun_out.stderr }}"

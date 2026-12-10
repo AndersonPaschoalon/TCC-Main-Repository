@@ -1,0 +1,30 @@
+# Gerado por Ansible (role slurm) -- NÃO editar manualmente. Ver
+# docs/spec/1.iac.md, seção 6.1, e docs/process/iac/kanban.md, Incremento 1
+# (config reduzida: sem cgroup/gres/fairshare/accounting ainda).
+
+ClusterName={{ cluster_name }}
+SlurmctldHost={{ controller_host }}
+SlurmUser=slurm
+
+StateSaveLocation=/var/spool/slurmctld
+SlurmdSpoolDir=/var/spool/slurmd
+SlurmctldLogFile=/var/log/slurm/slurmctld.log
+SlurmdLogFile=/var/log/slurm/slurmd.log
+
+AuthType=auth/munge
+
+# Incremento 1 usa linuxproc (sem dependência de cgroup.conf) -- troca pra
+# proctrack/cgroup + task/cgroup no Incremento 4, junto com cgroup.conf.
+ProctrackType=proctrack/linuxproc
+TaskPlugin=task/affinity
+
+SchedulerType=sched/backfill
+SelectType=select/cons_tres
+SelectTypeParameters=CR_Core_Memory
+
+ReturnToService=2
+
+{% for h in groups['compute'] %}
+NodeName={{ h }} CPUs={{ hostvars[h].cpus }} RealMemory={{ hostvars[h].real_memory }}{% if hostvars[h].gpu_count | default(0) > 0 %} Gres=gpu:{% if hostvars[h].gpu_type is defined %}{{ hostvars[h].gpu_type }}:{% endif %}{{ hostvars[h].gpu_count }}{% endif %} State=UNKNOWN
+{% endfor %}
+PartitionName={{ slurm_partition.name }} Nodes={{ groups['compute'] | join(',') }} Default=YES DefaultTime={{ slurm_partition.default_time }} MaxTime={{ slurm_partition.max_time }} State=UP

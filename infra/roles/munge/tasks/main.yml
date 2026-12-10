@@ -1,0 +1,22 @@
+---
+- name: instala munge (todos os hosts)
+  ansible.builtin.apt:
+    name: munge
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: grava /etc/munge/munge.key
+  ansible.builtin.copy:
+    content: "{{ dev_munge_key_b64 | b64decode }}"
+    dest: /etc/munge/munge.key
+    owner: munge
+    group: munge
+    mode: "0400"
+  notify: reinicia munge
+
+- name: garante munge ativo e habilitado
+  ansible.builtin.systemd:
+    name: munge
+    state: started
+    enabled: true

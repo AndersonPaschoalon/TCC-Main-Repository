@@ -1,0 +1,70 @@
+---
+# Incremento 1: só os pacotes/diretórios do Slurm em si. chrony,
+# nfs-common e slurmdbd entram junto com as roles que de fato os usam
+# (chrony: Incremento 2; nfs_client: Incremento 7; slurmdbd: Incremento 5)
+# -- desvio deliberado da tabela da seção 7 da spec, que concentrava tudo
+# em `base`; aqui cada role instala o próprio pacote que precisa.
+
+- name: registra todos os nós do cluster em /etc/hosts (todos os hosts)
+  # slurmctld/slurmd resolvem NodeName/SlurmctldHost pelo nome curto -- sem
+  # isso, dá "getaddrinfo() failed: Name or service not known" (achado
+  # empírico: a rede Docker padrão usada pelo Molecule não faz DNS entre
+  # containers; bare-metal sem DNS interno tem o mesmo problema -- ver
+  # docs/spec/1.iac.md, seção 9, observação 8).
+  ansible.builtin.blockinfile:
+    path: /etc/hosts
+    marker: "# {mark} ANSIBLE MANAGED BLOCK -- nós do cluster"
+    # /etc/hosts é bind-mount do Docker dentro do container -- não aceita a
+    # troca atômica por rename() que o módulo usa por padrão ([Errno 16]
+    # Device or resource busy). unsafe_writes é o workaround documentado do
+    # próprio Ansible pra esse caso exato.
+    unsafe_writes: true
+    block: |
+      {% for h in groups['all'] %}
+      {{ hostvars[h].ansible_default_ipv4.address }} {{ h }}
+      {% endfor %}
+
+- name: instala slurm-client (todos os hosts)
+  ansible.builtin.apt:
+    name: slurm-client
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: instala slurmctld (controller)
+  ansible.builtin.apt:
+    name: slurmctld
+    state: present
+  when: "'controller' in group_names"
+
+- name: instala slurmd (compute)
+  ansible.builtin.apt:
+    name: slurmd
+    state: present
+  when: "'compute' in group_names"
+
+- name: /var/log/slurm (todos os hosts)
+  ansible.builtin.file:
+    path: /var/log/slurm
+    state: directory
+    owner: slurm
+    group: slurm
+    mode: "0755"
+
+- name: /var/spool/slurmctld (controller)
+  ansible.builtin.file:
+    path: /var/spool/slurmctld
+    state: directory
+    owner: slurm
+    group: slurm
+    mode: "0755"
+  when: "'controller' in group_names"
+
+- name: /var/spool/slurmd (compute)
+  ansible.builtin.file:
+    path: /var/spool/slurmd
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+  when: "'compute' in group_names"

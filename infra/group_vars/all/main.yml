@@ -1,0 +1,8 @@
+---
+cluster_name: mini-cluster
+controller_host: ctl
+
+slurm_partition:
+  name: lab
+  default_time: "01:00:00"
+  max_time: "2-00:00:00"

@@ -1,0 +1,12 @@
+---
+- name: reinicia slurmctld
+  ansible.builtin.systemd:
+    name: slurmctld
+    state: restarted
+  when: "'controller' in group_names"
+
+- name: reinicia slurmd
+  ansible.builtin.systemd:
+    name: slurmd
+    state: restarted
+  when: "'compute' in group_names"

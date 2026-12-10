@@ -1,0 +1,4 @@
+---
+# A playbook de teste é a mesma do deploy real -- import_playbook, não uma
+# cópia. Única fonte de verdade sobre quais plays/roles existem.
+- import_playbook: ../../site.yml
