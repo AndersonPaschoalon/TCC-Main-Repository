@@ -1,8 +1,6 @@
 ---
-# Playbook principal (ver docs/spec/1.iac.md, seção 7). Cresce a cada
-# incremento -- hoje só cobre os itens 1/3/8 reduzidos (roles base, munge,
-# slurm), ver docs/process/iac/kanban.md, Incremento 1. Rodado tanto pelo
-# Molecule (molecule/default/converge.yml faz import_playbook deste arquivo)
+# Playbook principal -- importado tanto pelo Molecule
+# (molecule/default/converge.yml faz import_playbook deste arquivo)
 # quanto, no futuro, contra inventário real.
 
 - name: base -- pacotes e diretórios de estado
@@ -17,7 +15,7 @@
   roles:
     - munge
 
-- name: slurm -- slurmctld/slurmd (config reduzida, ver Incremento 1)
+- name: slurm -- slurmctld/slurmd (config reduzida)
   hosts: all
   become: true
   roles:

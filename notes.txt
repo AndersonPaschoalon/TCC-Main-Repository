@@ -1,0 +1,6 @@
+- Rodar diretamente pelo nas: rede pode ser lento
+- copiar para /tmp?
+- rodar sem necessidade de compartilhamento de dados  (scp) sbca
+- utilizar o NAS do laboratório
+- escalonamento de baixa prioridade - idle para agentes de IA 
+

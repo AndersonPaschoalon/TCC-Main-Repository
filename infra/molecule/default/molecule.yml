@@ -1,7 +1,6 @@
 ---
-# Ambiente de teste local (WSL2 + Docker nativo). target_backend: docker --
-# ver docs/process/iac/kanban.md, Incremento 1, e a discussão de onde o
-# tipo de ambiente é definido (aqui, não detectado em runtime).
+# Ambiente de teste local (driver Docker, 2 instâncias simulando
+# controller/compute).
 dependency:
   # Collections via collections.yml (nome padrão esperado pelo invoker de
   # collections do próprio Molecule -- sem "options" aqui, que acaba
@@ -17,10 +16,10 @@ platforms:
     command: ""
     privileged: true
     cgroupns_mode: host
-    # Achado empírico neste host (WSL2 + Docker 29.7.2): cgroupns_mode: host
-    # sozinho NÃO propaga o cgroup2 real do host pro container -- sem este
-    # bind mount, /sys/fs/cgroup aparece vazio (herdando o overlay ext4 da
-    # raiz), e o systemd morre (exit 255) logo na inicialização.
+    # cgroupns_mode: host sozinho NÃO propaga o cgroup2 real do host pro
+    # container em Docker no WSL2 -- sem este bind mount, /sys/fs/cgroup
+    # aparece vazio (herdando o overlay ext4 da raiz), e o systemd morre
+    # (exit 255) logo na inicialização.
     volumes:
       - /sys/fs/cgroup:/sys/fs/cgroup:rw
     pre_build_image: true
@@ -42,9 +41,8 @@ provisioner:
   name: ansible
   inventory:
     # cpus/real_memory/gpu_count são "hardware" fictício do nó de teste --
-    # não vão em host_vars/ real (isso é pra hardware de verdade, a partir
-    # do Incremento 4). gpu_count: 0 aqui é deliberado: Incremento 1 não
-    # testa GPU.
+    # não têm relação com host_vars/ de um inventário real, que descreve
+    # hardware de verdade.
     host_vars:
       compute1:
         cpus: 2

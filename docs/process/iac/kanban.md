@@ -27,6 +27,21 @@ Escopo (ver `docs/spec/1.iac.md`, seção 7, itens 1/3/8 reduzidos):
 - Ambiente: Ansible Molecule, imagens Docker com systemd (família
   `geerlingguy/docker-*-ansible`), `target_backend: docker`.
 
+#### ✅🖥️🧪 Ex01 (MNIST) rodando local e via Slurm no cluster Molecule
+
+Primeira carga real no Slurm mínimo, antes do Incremento 2.
+
+- `pyproject.toml` na raiz (uv, Python 3.12, extra `gpu` com
+  `tensorflow[and-cuda]`, grupo `dev` com `kanban-md`).
+- `src/TrainDataset.py` recriado (não veio junto com o exercício);
+  `Ex01_ClassificationNetwork.py` ganhou CLI (`--model/--dataset/
+  --epochs/--debug/--out-dir`), backend Agg e correções pontuais.
+- `jobs/ex01_mnist.sbatch` + passo a passo no `README.md`.
+- Validado: job 1 (`mlp`+`cnn`, `odd-or-even`, 2 épocas) COMPLETED em
+  `compute1`, ~55 s, acurácia de teste 0,98/0,99.
+- Evidencia a falta de NFS (Incremento 7): código/venv/saída copiados à
+  mão pro nó de compute.
+
 ---
 
 ## 🚧 Em andamento / próximo imediato

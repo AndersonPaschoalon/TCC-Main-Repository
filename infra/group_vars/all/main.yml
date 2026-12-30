@@ -1,6 +1,6 @@
 ---
 cluster_name: mini-cluster
-controller_host: ctl
+controller_host: "{{ groups['controller'][0] }}"
 
 slurm_partition:
   name: lab

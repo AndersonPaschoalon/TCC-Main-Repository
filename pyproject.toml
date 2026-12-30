@@ -1,0 +1,29 @@
+[project]
+name = "tcc-main"
+version = "0.1.0"
+description = "Exercícios de treinamento (MNIST) para rodar local e via Slurm no mini-HPC"
+requires-python = ">=3.11,<3.14"
+dependencies = [
+    "tensorflow>=2.18",
+    "numpy",
+    "matplotlib",
+    "scikit-learn",
+    "pandas",
+]
+
+[project.optional-dependencies]
+# Bibliotecas CUDA via pip (só Linux/WSL2 com driver NVIDIA).
+gpu = ["tensorflow[and-cuda]>=2.18"]
+# Só para Utils.wget_if_not_exit.
+download = ["wget"]
+
+[dependency-groups]
+dev = ["kanban-md"]
+
+[tool.uv]
+# Não é uma lib instalável: os scripts em src/ rodam direto
+# (uv run python src/Ex01_ClassificationNetwork.py).
+package = false
+
+[tool.uv.sources]
+kanban-md = { git = "https://github.com/AndersonPaschoalon/kanban.md.git" }

@@ -1,0 +1,4 @@
+.venv/
+*:Zone.Identifier
+__pycache__/
+Ex_01/

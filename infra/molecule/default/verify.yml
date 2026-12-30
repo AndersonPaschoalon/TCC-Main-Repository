@@ -1,6 +1,4 @@
 ---
-# Operacionaliza os critérios de aceite 2/3 (seção 8 da spec) e a
-# submissão do job trivial do Incremento 1.
 - name: verify
   hosts: controller
   become: true

@@ -1,16 +1,13 @@
 ---
-# Incremento 1: só os pacotes/diretórios do Slurm em si. chrony,
-# nfs-common e slurmdbd entram junto com as roles que de fato os usam
-# (chrony: Incremento 2; nfs_client: Incremento 7; slurmdbd: Incremento 5)
-# -- desvio deliberado da tabela da seção 7 da spec, que concentrava tudo
-# em `base`; aqui cada role instala o próprio pacote que precisa.
+# base instala só os pacotes/diretórios do Slurm em si -- cada role que
+# precisa de um pacote próprio (chrony, nfs-common, slurmdbd) o instala
+# ela mesma, em vez de concentrar tudo aqui.
 
 - name: registra todos os nós do cluster em /etc/hosts (todos os hosts)
-  # slurmctld/slurmd resolvem NodeName/SlurmctldHost pelo nome curto -- sem
-  # isso, dá "getaddrinfo() failed: Name or service not known" (achado
-  # empírico: a rede Docker padrão usada pelo Molecule não faz DNS entre
-  # containers; bare-metal sem DNS interno tem o mesmo problema -- ver
-  # docs/spec/1.iac.md, seção 9, observação 8).
+  # slurmctld/slurmd resolvem NodeName/SlurmctldHost pelo nome curto --
+  # sem isso, "getaddrinfo() failed: Name or service not known". A rede
+  # Docker padrão usada pelo Molecule não faz DNS entre containers;
+  # bare-metal sem DNS interno tem o mesmo problema.
   ansible.builtin.blockinfile:
     path: /etc/hosts
     marker: "# {mark} ANSIBLE MANAGED BLOCK -- nós do cluster"
@@ -19,6 +16,11 @@
     # Device or resource busy). unsafe_writes é o workaround documentado do
     # próprio Ansible pra esse caso exato.
     unsafe_writes: true
+    # Uma linha "IP nome-curto" por host do inventário (groups['all'] --
+    # todos, independente de controller/compute). Com os hosts ctl/compute1
+    # deste ambiente de teste, o bloco renderizado fica:
+    #   172.18.0.2 ctl
+    #   172.18.0.3 compute1
     block: |
       {% for h in groups['all'] %}
       {{ hostvars[h].ansible_default_ipv4.address }} {{ h }}

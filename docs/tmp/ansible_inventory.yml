@@ -1,0 +1,29 @@
+# Molecule managed
+
+---
+all:
+  hosts:
+    compute1: &id001
+      ansible_connection: community.docker.docker
+    ctl: &id003
+      ansible_connection: community.docker.docker
+  vars: &id002
+    molecule_ephemeral_directory: '{{ lookup(''env'', ''MOLECULE_EPHEMERAL_DIRECTORY'')
+      }}'
+    molecule_file: '{{ lookup(''env'', ''MOLECULE_FILE'') }}'
+    molecule_instance_config: '{{ lookup(''env'', ''MOLECULE_INSTANCE_CONFIG'') }}'
+    molecule_no_log: '{{ lookup(''env'', ''MOLECULE_NO_LOG'') or not molecule_yml.provisioner.log|default(False)
+      | bool }}'
+    molecule_scenario_directory: '{{ lookup(''env'', ''MOLECULE_SCENARIO_DIRECTORY'')
+      }}'
+    molecule_yml: '{{ lookup(''file'', molecule_file) | from_yaml }}'
+compute:
+  hosts:
+    compute1: *id001
+  vars: *id002
+controller:
+  hosts:
+    ctl: *id003
+  vars: *id002
+ungrouped:
+  vars: {}

@@ -1,6 +1,5 @@
-# Gerado por Ansible (role slurm) -- NÃO editar manualmente. Ver
-# docs/spec/1.iac.md, seção 6.1, e docs/process/iac/kanban.md, Incremento 1
-# (config reduzida: sem cgroup/gres/fairshare/accounting ainda).
+# Gerado por Ansible (role slurm) -- NÃO editar manualmente. Config
+# reduzida: sem cgroup/gres/fairshare/accounting ainda.
 
 ClusterName={{ cluster_name }}
 SlurmctldHost={{ controller_host }}
@@ -13,8 +12,7 @@ SlurmdLogFile=/var/log/slurm/slurmd.log
 
 AuthType=auth/munge
 
-# Incremento 1 usa linuxproc (sem dependência de cgroup.conf) -- troca pra
-# proctrack/cgroup + task/cgroup no Incremento 4, junto com cgroup.conf.
+# linuxproc não depende de cgroup.conf (ao contrário de proctrack/cgroup).
 ProctrackType=proctrack/linuxproc
 TaskPlugin=task/affinity
 

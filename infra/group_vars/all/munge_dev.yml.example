@@ -1,9 +1,8 @@
 ---
 # Copie este arquivo para group_vars/all/munge_dev.yml (gitignorado) e
 # preencha com o valor gerado por scripts/secrets/bootstrap-secrets.sh. Sem
-# VAULT_PASSWORD_FILE configurado ainda (estado atual), o script imprime o
-# valor em texto puro no terminal -- cole aqui.
+# VAULT_PASSWORD_FILE configurado, o script imprime o valor em texto puro
+# no terminal -- cole aqui.
 #
-# Serve só pro ambiente de desenvolvimento/Molecule. Ver Incremento 8
-# (docs/process/iac/kanban.md) pra migração da chave real ao Ansible Vault.
+# Serve só pro ambiente de desenvolvimento/Molecule.
 dev_munge_key_b64: "<cole aqui o valor gerado por scripts/secrets/bootstrap-secrets.sh>"
